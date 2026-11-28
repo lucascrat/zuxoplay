@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cortes Studio</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+<style>
+@font-face { font-family: "Anton"; src: url("/fonts/Anton-Regular.ttf") format("truetype"); }
+:root {
+  --bg: #0b0b10; --panel: #14141c; --panel2: #1b1b26; --line: #2a2a3a;
+  --text: #f1f1f6; --muted: #9a9ab0; --accent: #ff2e63; --accent2: #ffb800;
+  --ok: #2ecc71; --err: #ff5c5c; --radius: 14px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { background: radial-gradient(1200px 600px at 10% -10%, #2a0f2a 0%, transparent 60%),
+                    radial-gradient(900px 500px at 110% 0%, #2a1a05 0%, transparent 55%), var(--bg);
+       min-height: 100vh; }
+button, input, select, textarea { font: inherit; color: inherit; }
+header { display: flex; align-items: center; gap: 12px; padding: 16px 24px; border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 10; background: rgba(11,11,16,.8); }
+.logo { font-family: Anton, Impact, sans-serif; font-size: 26px; letter-spacing: 1px; }
+.logo span { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tag { font-size: 12px; color: var(--muted); }
+header .sp { flex: 1; }
+.icon-btn { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+.icon-btn:hover { border-color: #444; }
+main { display: grid; grid-template-columns: minmax(320px, 1fr) 390px minmax(340px, 460px); gap: 20px; padding: 20px 24px 120px; max-width: 1500px; margin: 0 auto; }
+@media (max-width: 1200px) { main { grid-template-columns: 1fr 1fr; } .preview-col { grid-row: span 2; } }
+@media (max-width: 800px) { main { grid-template-columns: 1fr; padding: 16px; } .tag { display: none; } header { padding: 12px 16px; } .icon-btn { padding: 6px 9px; font-size: 13px; } .bottombar { padding: 12px 16px; } .go { padding: 12px 18px; } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+.card + .card { margin-top: 16px; }
+h2 { margin: 0 0 12px; font-size: 13px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); font-weight: 600; display: flex; align-items: center; gap: 8px; }
+h2 .n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #000; font-size: 12px; font-weight: 800; }
+.drop { border: 2px dashed #3a3a50; border-radius: var(--radius); padding: 40px 20px; text-align: center; cursor: pointer; transition: .2s; background: rgba(255,255,255,.02); }
+.drop:hover, .drop.over { border-color: var(--accent); background: rgba(255,46,99,.06); }
+.drop .big { font-size: 42px; }
+.drop b { display: block; font-size: 16px; margin: 8px 0 4px; }
+.drop small { color: var(--muted); }
+video { width: 100%; border-radius: 10px; background: #000; max-height: 360px; display: block; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.row > * { flex: 1; min-width: 0; }
+.row > .btn.small { flex: 0 0 auto; }
+.field { margin-bottom: 12px; }
+.field label, .lbl { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+input[type=text], input[type=password], input[type=number], select, textarea {
+  width: 100%; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; outline: none; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+textarea { resize: vertical; min-height: 110px; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+input[type=color] { width: 40px; height: 34px; border: 1px solid var(--line); background: var(--panel2); border-radius: 8px; padding: 2px; cursor: pointer; flex: 0 0 40px; }
+.seg { display: flex; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; }
+.seg button { flex: 1; background: none; border: 0; padding: 7px 6px; border-radius: 8px; cursor: pointer; color: var(--muted); font-size: 13px; }
+.seg button.on { background: linear-gradient(135deg, var(--accent), #ff5e3a); color: #fff; font-weight: 600; }
+.toggle { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; cursor: pointer; }
+.toggle input { display: none; }
+.toggle .sw { width: 38px; height: 22px; border-radius: 20px; background: #333; position: relative; transition: .2s; flex: 0 0 38px; }
+.toggle .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: .2s; }
+.toggle input:checked + .sw { background: var(--accent); }
+.toggle input:checked + .sw::after { left: 19px; }
+.btn { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 14px; cursor: pointer; white-space: nowrap; }
+.btn:hover { border-color: #555; }
+.btn.ai { background: linear-gradient(135deg, #6d28d9, #db2777); border: 0; font-weight: 600; }
+.btn.small { padding: 6px 10px; font-size: 12px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.hint { font-size: 12px; color: var(--muted); }
+.val { float: right; color: var(--text); font-variant-numeric: tabular-nums; }
+.hidden { display: none !important; }
+.meta { font-size: 12px; color: var(--muted); margin-top: 8px; display: flex; gap: 12px; flex-wrap: wrap; }
+.file-chip { display: flex; align-items: center; gap: 8px; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 13px; }
+.file-chip span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-chip button { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 16px; }
+
+/* Celular de prévia */
+.preview-col { position: sticky; top: 84px; align-self: start; }
+.phone { width: 100%; max-width: 330px; margin: 0 auto; aspect-ratio: 9/16; border-radius: 34px; border: 8px solid #222; background: #000; position: relative; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px #333; container-type: inline-size; }
+.phone .bg { position: absolute; inset: -20px; background-size: cover; background-position: center; filter: blur(14px) brightness(.75); }
+.phone .fg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 100%; }
+.phone .fg img { width: 100%; display: block; }
+.phone.crop .fg { width: auto; height: 100%; }
+.phone.crop .fg img { height: 100%; width: auto; max-width: none; }
+.phone.crop .bg, .phone.bars .bg { display: none; }
+.phone .title { position: absolute; top: 13%; left: 7%; right: 7%; text-align: center; font-family: Anton, Impact, sans-serif; font-size: 6.8cqw; line-height: 1.15; }
+.phone .title span { padding: .1em .35em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.phone .sub { position: absolute; left: 6%; right: 6%; text-align: center; font-family: Anton, Impact, sans-serif; font-size: 7.2cqw; line-height: 1.15;
+  text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 3px #000, 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 3px 4px 4px rgba(0,0,0,.6); }
+.phone .mark { position: absolute; bottom: 4.5%; left: 0; right: 0; text-align: center; font-family: Anton, Impact, sans-serif; font-size: 4cqw; color: rgba(255,255,255,.7); }
+.phone .bar { position: absolute; bottom: 0; left: 0; height: 1%; width: 38%; }
+.phone .empty { position: absolute; inset: 0; display: grid; place-items: center; color: #555; text-align: center; padding: 20px; }
+.phone .ui { position: absolute; right: 3%; bottom: 18%; display: flex; flex-direction: column; gap: 14px; font-size: 5.5cqw; opacity: .8; }
+
+/* barra inferior */
+.bottombar { position: fixed; left: 0; right: 0; bottom: 0; padding: 14px 24px; background: rgba(11,11,16,.92); border-top: 1px solid var(--line); backdrop-filter: blur(8px); display: flex; gap: 16px; align-items: center; z-index: 20; }
+.bottombar .status { flex: 1; min-width: 0; }
+.progress { height: 8px; background: #222; border-radius: 10px; overflow: hidden; margin-top: 6px; }
+.progress div { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .4s; }
+.go { background: linear-gradient(135deg, var(--accent), #ff7a18); border: 0; border-radius: 12px; padding: 14px 28px; font-weight: 800; font-size: 16px; cursor: pointer; letter-spacing: .02em; box-shadow: 0 8px 30px rgba(255,46,99,.35); }
+.go:disabled { filter: grayscale(.8); opacity: .6; cursor: not-allowed; box-shadow: none; }
+.steptxt { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.logs { font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--muted); background: #08080c; border-radius: 10px; padding: 10px; max-height: 180px; overflow: auto; white-space: pre-wrap; }
+
+/* modal */
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.75); display: grid; place-items: center; z-index: 50; padding: 20px; }
+.modal .box { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px; width: min(860px, 100%); max-height: 92vh; overflow: auto; }
+.modal h3 { margin: 0 0 14px; font-size: 20px; }
+.result { display: grid; grid-template-columns: 300px 1fr; gap: 20px; }
+@media (max-width: 700px) { .result { grid-template-columns: 1fr; } }
+.result video { max-height: 540px; aspect-ratio: 9/16; object-fit: contain; }
+.err { color: var(--err); white-space: pre-wrap; font-size: 13px; }
+.warn { background: rgba(255,184,0,.1); border: 1px solid rgba(255,184,0,.35); color: #ffd36b; border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-bottom: 14px; }
+.tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+.tabs button { background: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; color: var(--muted); cursor: pointer; font-size: 13px; }
+.tabs button.on { color: var(--text); border-color: var(--accent); background: rgba(255,46,99,.12); }
+.presets { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">CORTES <span>STUDIO</span></div>
+  <div class="tag">Editor automático de cortes para Reels / Shorts / TikTok</div>
+  <div class="sp"></div>
+  <button class="icon-btn" id="btnFolder" title="Abrir pasta dos vídeos prontos">📁 Vídeos prontos</button>
+  <button class="icon-btn" id="btnSettings" title="Configurações">⚙️ Configurações</button>
+</header>
+
+<main>
+  <!-- COLUNA 1: vídeo + roteiro -->
+  <section>
+    <div class="card">
+      <h2><span class="n">1</span> Vídeo</h2>
+      <div id="ffWarn" class="warn hidden"></div>
+      <div id="drop" class="drop">
+        <div class="big">🎞️</div>
+        <b>Arraste o vídeo aqui</b>
+        <small>ou clique para escolher (MP4, MOV, MKV…)</small>
+      </div>
+      <input type="file" id="fileVideo" accept="video/*,.mkv" hidden>
+      <div id="videoBox" class="hidden">
+        <video id="player" controls preload="metadata"></video>
+        <div class="meta" id="videoMeta"></div>
+        <div class="row" style="margin-top:12px">
+          <div>
+            <label class="lbl">Início do corte</label>
+            <div class="row"><input type="text" id="start" placeholder="0:00"><button class="btn small" data-mark="start" title="Usar o tempo atual do player">⏱</button></div>
+          </div>
+          <div>
+            <label class="lbl">Fim do corte</label>
+            <div class="row"><input type="text" id="end" placeholder="fim"><button class="btn small" data-mark="end" title="Usar o tempo atual do player">⏱</button></div>
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px"><button class="btn small" id="btnSwap">Trocar vídeo</button><span class="hint" id="cutLen"></span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">2</span> Narração e roteiro</h2>
+      <div class="seg" id="narrMode">
+        <button data-v="tts" class="on">🎙️ Voz IA</button>
+        <button data-v="file">📂 Meu áudio</button>
+        <button data-v="none">Sem narração</button>
+      </div>
+      <div id="narrTTS" style="margin-top:14px">
+        <div class="field">
+          <label>Sobre a cena (opcional; ajuda a IA): nome do filme, o que acontece…</label>
+          <input type="text" id="hint" placeholder="Ex.: Interestelar, cena da onda gigante no planeta de Miller">
+        </div>
+        <div class="row field">
+          <div>
+            <label>Tom</label>
+            <select id="tone">
+              <option>envolvente e curioso</option>
+              <option>dramático e intenso</option>
+              <option>engraçado e descontraído</option>
+              <option>misterioso e sombrio</option>
+              <option>explicativo, estilo curiosidades</option>
+              <option>emocionante e inspirador</option>
+            </select>
+          </div>
+          <div style="flex:0 0 auto; align-self:flex-end"><button class="btn ai" id="btnAI">✨ Escrever com IA</button></div>
+        </div>
+        <div class="field">
+          <label>Texto do narrador <span class="val" id="narrStats"></span></label>
+          <textarea id="narration" placeholder="Escreva o que o narrador vai falar, ou clique em “Escrever com IA”."></textarea>
+        </div>
+        <div class="row field">
+          <div>
+            <label>Voz</label>
+            <select id="voice"></select>
+          </div>
+          <div style="flex:0 0 auto; align-self:flex-end"><button class="btn" id="btnPreviewVoice">▶ Ouvir</button></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>Velocidade <span class="val" id="rateV"></span></label><input type="range" id="rate" min="-30" max="40" step="2" value="8"></div>
+          <div class="field"><label>Tom da voz <span class="val" id="pitchV"></span></label><input type="range" id="pitch" min="-20" max="20" step="1" value="0"></div>
+        </div>
+      </div>
+      <div id="narrFile" class="hidden" style="margin-top:14px">
+        <div id="narrFileChip"></div>
+        <button class="btn" id="btnNarrFile">📂 Escolher áudio da narração (MP3, WAV, M4A)</button>
+        <input type="file" id="fileNarr" accept="audio/*" hidden>
+        <p class="hint">Grave no celular e envie. A legenda é feita automaticamente a partir do áudio.</p>
+      </div>
+      <div class="field" id="offsetBox" style="margin-top:6px">
+        <label>Narração começa em <span class="val" id="offsetV"></span></label>
+        <input type="range" id="offset" min="0" max="10" step="0.1" value="0.4">
+      </div>
+      <label class="toggle"><span>Terminar o vídeo junto com a narração</span><input type="checkbox" id="endOnNarr"><span class="sw"></span></label>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">3</span> Áudio</h2>
+      <div class="field"><label>Som original do vídeo <span class="val" id="origV"></span></label><input type="range" id="origVol" min="0" max="100" value="20"></div>
+      <div class="field"><label>Volume da narração <span class="val" id="narrVolV"></span></label><input type="range" id="narrVol" min="50" max="200" value="100"></div>
+      <div class="field">
+        <label>Música de fundo (sem direitos autorais)</label>
+        <div id="musicChip"></div>
+        <button class="btn" id="btnMusic">🎵 Escolher música</button>
+        <input type="file" id="fileMusic" accept="audio/*" hidden>
+        <p class="hint">Sugestões: YouTube Audio Library, Pixabay Music, Uppbeat.</p>
+      </div>
+      <div class="field"><label>Volume da música <span class="val" id="musicV"></span></label><input type="range" id="musicVol" min="0" max="100" value="20"></div>
+      <label class="toggle"><span>Abaixar o fundo automaticamente quando o narrador fala</span><input type="checkbox" id="ducking" checked><span class="sw"></span></label>
+    </div>
+  </section>
+
+  <!-- COLUNA 2: prévia -->
+  <section class="preview-col">
+    <div class="card">
+      <h2>Prévia</h2>
+      <div class="phone" id="phone">
+        <div class="bg" id="pvBg"></div>
+        <div class="fg"><img id="pvImg" alt=""></div>
+        <div class="empty" id="pvEmpty">Envie um vídeo para ver a prévia</div>
+        <div class="title" id="pvTitle"></div>
+        <div class="sub" id="pvSub"></div>
+        <div class="mark" id="pvMark"></div>
+        <div class="bar" id="pvBar"></div>
+        <div class="ui">❤️<br>💬<br>↗️</div>
+      </div>
+      <p class="hint" style="text-align:center;margin-top:10px">A prévia é aproximada. O vídeo final sai em 1080×1920, 30 fps.</p>
+      <div class="presets">
+        <button class="btn small" id="btnSavePreset">💾 Salvar estilo como padrão</button>
+        <button class="btn small" id="btnResetPreset">↺ Estilo de fábrica</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- COLUNA 3: estilo -->
+  <section>
+    <div class="card">
+      <h2><span class="n">4</span> Estilo do vídeo</h2>
+      <div class="tabs" id="tabs">
+        <button data-t="tLeg" class="on">Legenda</button>
+        <button data-t="tTit">Título</button>
+        <button data-t="tVis">Visual</button>
+        <button data-t="tExp">Exportar</button>
+      </div>
+
+      <div id="tLeg">
+        <div class="field">
+          <label>Legenda de</label>
+          <div class="seg" id="subsSource">
+            <button data-v="auto" class="on">Automático</button>
+            <button data-v="narracao">Narração</button>
+            <button data-v="falas">Falas da cena</button>
+            <button data-v="none">Nenhuma</button>
+          </div>
+          <p class="hint">Automático: se tem narração, legenda a narração; se não, legenda as falas do filme.</p>
+        </div>
+        <label class="toggle"><span>Traduzir falas para português (usa IA)</span><input type="checkbox" id="translate"><span class="sw"></span></label>
+        <div class="field">
+          <label>Animação</label>
+          <div class="seg" id="subStyle">
+            <button data-v="karaoke" class="on">Palavra destacada</button>
+            <button data-v="pop">Pop</button>
+            <button data-v="classica">Clássica</button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field"><label>Tamanho <span class="val" id="subSizeV"></span></label><input type="range" id="subSize" min="50" max="130" value="92"></div>
+          <div class="field"><label>Palavras por vez <span class="val" id="subWordsV"></span></label><input type="range" id="subWords" min="1" max="7" value="3"></div>
+        </div>
+        <div class="row field">
+          <div><label class="lbl">Cor do texto</label><div class="row"><input type="color" id="subColor" value="#ffffff"></div></div>
+          <div><label class="lbl">Cor do destaque</label><div class="row"><input type="color" id="subHl" value="#ffe600"></div></div>
+          <div><label class="lbl">Posição</label><select id="subPos"><option value="meio">Meio</option><option value="baixo" selected>Embaixo do vídeo</option><option value="rodape">Rodapé</option></select></div>
+        </div>
+        <label class="toggle"><span>TUDO EM MAIÚSCULAS</span><input type="checkbox" id="subUpper" checked><span class="sw"></span></label>
+      </div>
+
+      <div id="tTit" class="hidden">
+        <div class="field"><label>Título / gancho no topo</label><input type="text" id="title" placeholder="Ex.: ESSA CENA MUDOU O CINEMA"></div>
+        <div class="row">
+          <div class="field"><label>Tamanho <span class="val" id="titleSizeV"></span></label><input type="range" id="titleSize" min="44" max="110" value="72"></div>
+          <div class="field"><label>Mostrar por</label><select id="titleDur"><option value="0">Vídeo todo</option><option value="3">3 segundos</option><option value="5">5 segundos</option></select></div>
+        </div>
+        <div class="row field">
+          <div><label class="lbl">Cor do texto</label><input type="color" id="titleColor" value="#ffffff"></div>
+          <div><label class="lbl">Cor da faixa</label><input type="color" id="titleBoxColor" value="#e50914"></div>
+          <div></div>
+        </div>
+        <label class="toggle"><span>Faixa colorida atrás do título</span><input type="checkbox" id="titleBox" checked><span class="sw"></span></label>
+        <div class="field" style="margin-top:8px"><label>Marca d'água (seu @)</label><input type="text" id="watermark" placeholder="@seuperfil"></div>
+      </div>
+
+      <div id="tVis" class="hidden">
+        <div class="field">
+          <label>Formato vertical</label>
+          <div class="seg" id="layout">
+            <button data-v="blur" class="on">Fundo desfocado</button>
+            <button data-v="crop">Tela cheia (corta)</button>
+            <button data-v="bars">Barras pretas</button>
+          </div>
+        </div>
+        <div class="field"><label>Tamanho do vídeo no centro <span class="val" id="vScaleV"></span></label><input type="range" id="vScale" min="80" max="140" value="100"></div>
+        <div class="field"><label>Zoom lento (efeito câmera) <span class="val" id="zoomV"></span></label><input type="range" id="zoom" min="0" max="25" value="6"></div>
+        <label class="toggle"><span>Cor cinematográfica + vinheta</span><input type="checkbox" id="cinematic" checked><span class="sw"></span></label>
+        <label class="toggle"><span>Nitidez extra</span><input type="checkbox" id="sharpen" checked><span class="sw"></span></label>
+        <label class="toggle"><span>Barra de progresso</span><input type="checkbox" id="progressBar" checked><span class="sw"></span></label>
+        <div class="row field"><div><label class="lbl">Cor da barra</label><input type="color" id="barColor" value="#ffe600"></div><div></div></div>
+        <label class="toggle"><span>Escurecer no final</span><input type="checkbox" id="fadeOut" checked><span class="sw"></span></label>
+      </div>
+
+      <div id="tExp" class="hidden">
+        <div class="field">
+          <label>Qualidade</label>
+          <select id="quality">
+            <option value="fast">Rápida (arquivo maior)</option>
+            <option value="medium" selected>Equilibrada (recomendado)</option>
+            <option value="slow">Máxima (mais lenta)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Precisão da legenda automática</label>
+          <select id="whisper">
+            <option value="base">Rápida (modelo base)</option>
+            <option value="small" selected>Boa (modelo small, recomendado)</option>
+            <option value="medium">Ótima (modelo medium, mais lenta)</option>
+          </select>
+          <p class="hint">Na primeira vez, o modelo é baixado (de 150 MB a 1,5 GB).</p>
+        </div>
+        <div class="field"><label>Legenda do post (para copiar)</label><textarea id="postCaption" placeholder="A IA preenche aqui junto com o roteiro."></textarea></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="bottombar">
+  <div class="status">
+    <div class="steptxt" id="stepTxt">Envie um vídeo para começar</div>
+    <div class="progress"><div id="progBar"></div></div>
+  </div>
+  <button class="btn small" id="btnLogs">Detalhes</button>
+  <button class="go" id="btnGo" disabled>🎬 GERAR VÍDEO</button>
+</div>
+
+<!-- modal resultado -->
+<div class="modal hidden" id="mResult">
+  <div class="box">
+    <h3>✅ Vídeo pronto!</h3>
+    <div class="result">
+      <video id="outPlayer" controls playsinline></video>
+      <div>
+        <p class="hint">Salvo em:</p>
+        <p id="outPath" style="word-break:break-all"></p>
+        <div class="row" style="margin:14px 0">
+          <a class="btn" id="outDownload" href="#" style="text-decoration:none;text-align:center">⬇️ Baixar</a>
+          <button class="btn" id="outFolder">📁 Abrir pasta</button>
+        </div>
+        <div class="field" id="outCapBox">
+          <label>Legenda do post</label>
+          <textarea id="outCaption" style="min-height:140px"></textarea>
+          <button class="btn small" id="btnCopyCap" style="margin-top:6px">📋 Copiar legenda</button>
+        </div>
+        <button class="btn" data-close style="margin-top:10px">Fazer outro</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- modal config -->
+<div class="modal hidden" id="mSettings">
+  <div class="box" style="width:min(560px,100%)">
+    <h3>⚙️ Configurações</h3>
+    <div class="field">
+      <label>Chave da API do Claude (para “Escrever com IA” e tradução)</label>
+      <input type="password" id="apiKey" placeholder="sk-ant-...">
+      <p class="hint" id="apiKeyHint"></p>
+      <p class="hint">Crie em <b>console.anthropic.com</b> → API Keys. A chave fica salva só no seu computador.</p>
+    </div>
+    <label class="toggle"><span>Guardar arquivos temporários (para depurar)</span><input type="checkbox" id="keepTemp"><span class="sw"></span></label>
+    <p class="hint" id="ffInfo"></p>
+    <div class="row" style="margin-top:14px"><button class="btn" data-close>Cancelar</button><button class="btn ai" id="btnSaveCfg">Salvar</button></div>
+  </div>
+</div>
+
+<!-- modal logs -->
+<div class="modal hidden" id="mLogs">
+  <div class="box" style="width:min(760px,100%)">
+    <h3>Detalhes do processamento</h3>
+    <div class="logs" id="logs" style="max-height:60vh">Nada ainda.</div>
+    <button class="btn" data-close style="margin-top:12px">Fechar</button>
+  </div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const state = { video: null, music: null, narrFile: null, busy: false, info: null, lastLogs: [] };
+
+// ---------- util ----------
+function fmt(t) { if (t == null || isNaN(t)) return ""; t = Math.max(0, t); const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s.toFixed(1).padStart(4, "0")}`; }
+function parseT(v) { if (v == null || String(v).trim() === "") return null; const p = String(v).replace(",", ".").split(":").map(Number); if (p.some(isNaN)) return null; return p.reduce((a, b) => a * 60 + b, 0); }
+async function api(url, body) {
+  const r = await fetch(url, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+  const ct = r.headers.get("content-type") || "";
+  const data = ct.includes("json") ? await r.json() : null;
+  if (!r.ok) throw new Error((data && data.error) || `Erro ${r.status}`);
+  return data;
+}
+function upload(file, onProg) {
+  return new Promise((res, rej) => {
+    const fd = new FormData(); fd.append("file", file);
+    const x = new XMLHttpRequest(); x.open("POST", "/api/upload");
+    x.upload.onprogress = (e) => e.lengthComputable && onProg && onProg(e.loaded / e.total);
+    x.onload = () => { let d = {}; try { d = JSON.parse(x.responseText); } catch {} x.status < 300 ? res(d) : rej(new Error(d.error || "Falha no envio")); };
+    x.onerror = () => rej(new Error("Falha no envio"));
+    x.send(fd);
+  });
+}
+function setStatus(txt, pct) { $("#stepTxt").textContent = txt; if (pct != null) $("#progBar").style.width = pct + "%"; }
+function seg(id, onChange) {
+  const el = $(id);
+  el.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; el.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); onChange && onChange(b.dataset.v); update(); });
+  return { get: () => el.querySelector("button.on").dataset.v, set: (v) => { el.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x.dataset.v === v)); onChange && onChange(v); } };
+}
+function openModal(id) { $(id).classList.remove("hidden"); }
+$$(".modal").forEach((m) => m.addEventListener("click", (e) => { if (e.target === m || e.target.closest("[data-close]")) m.classList.add("hidden"); }));
+
+// ---------- controles ----------
+const narrMode = seg("#narrMode", (v) => { $("#narrTTS").classList.toggle("hidden", v !== "tts"); $("#narrFile").classList.toggle("hidden", v !== "file"); $("#offsetBox").classList.toggle("hidden", v === "none"); });
+const subsSource = seg("#subsSource");
+const subStyle = seg("#subStyle");
+const layout = seg("#layout");
+$("#tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; $$("#tabs button").forEach((x) => { x.classList.toggle("on", x === b); $("#" + x.dataset.t).classList.toggle("hidden", x !== b); }); });
+
+const ranges = { rate: ["#rateV", (v) => (v > 0 ? "+" : "") + v + "%"], pitch: ["#pitchV", (v) => (v > 0 ? "+" : "") + v], offset: ["#offsetV", (v) => (+v).toFixed(1) + "s"],
+  origVol: ["#origV", (v) => v + "%"], narrVol: ["#narrVolV", (v) => v + "%"], musicVol: ["#musicV", (v) => v + "%"], subSize: ["#subSizeV", (v) => v], subWords: ["#subWordsV", (v) => v],
+  titleSize: ["#titleSizeV", (v) => v], vScale: ["#vScaleV", (v) => v + "%"], zoom: ["#zoomV", (v) => (v == 0 ? "desligado" : v + "%")] };
+for (const [id] of Object.entries(ranges)) $("#" + id).addEventListener("input", update);
+$$("input, select, textarea").forEach((el) => el.addEventListener("input", update));
+
+const STYLE_KEYS = ["voice", "rate", "pitch", "offset", "origVol", "narrVol", "musicVol", "ducking", "subSize", "subWords", "subColor", "subHl", "subPos", "subUpper", "title", "titleSize", "titleDur", "titleColor", "titleBoxColor", "titleBox", "watermark", "vScale", "zoom", "cinematic", "sharpen", "progressBar", "barColor", "fadeOut", "quality", "whisper", "tone", "translate", "endOnNarr"];
+function getStyle() {
+  const o = {}; STYLE_KEYS.forEach((k) => { const el = $("#" + k); o[k] = el.type === "checkbox" ? el.checked : el.value; });
+  o._narrMode = narrMode.get(); o._subsSource = subsSource.get(); o._subStyle = subStyle.get(); o._layout = layout.get(); return o;
+}
+function applyStyle(o) {
+  STYLE_KEYS.forEach((k) => { const el = $("#" + k); if (!el || o[k] == null) return; if (el.type === "checkbox") el.checked = !!o[k]; else el.value = o[k]; });
+  if (o._narrMode) narrMode.set(o._narrMode); if (o._subsSource) subsSource.set(o._subsSource); if (o._subStyle) subStyle.set(o._subStyle); if (o._layout) layout.set(o._layout);
+  update();
+}
+let factoryStyle;
+$("#btnSavePreset").onclick = () => { try { const o = getStyle(); delete o.title; localStorage.setItem("cortes_style", JSON.stringify(o)); setStatus("Estilo salvo como padrão ✔"); } catch {} };
+$("#btnResetPreset").onclick = () => { applyStyle(factoryStyle); try { localStorage.removeItem("cortes_style"); } catch {} };
+
+// ---------- prévia ----------
+function update() {
+  for (const [id, [out, f]] of Object.entries(ranges)) $(out).textContent = f($("#" + id).value);
+  const ph = $("#phone"); const lay = layout.get();
+  ph.classList.toggle("crop", lay === "crop"); ph.classList.toggle("bars", lay === "bars");
+  const sc = $("#vScale").value / 100; ph.querySelector(".fg").style.width = lay === "crop" ? "" : (100 * sc) + "%";
+  // título
+  const up = $("#subUpper").checked;
+  const t = $("#title").value.trim();
+  const tEl = $("#pvTitle");
+  tEl.innerHTML = t ? `<span>${esc(up ? t.toUpperCase() : t)}</span>` : "";
+  tEl.style.fontSize = ($("#titleSize").value / 1080 * 100) + "cqw";
+  const sp = tEl.querySelector("span");
+  if (sp) { sp.style.color = $("#titleColor").value; sp.style.background = $("#titleBox").checked ? $("#titleBoxColor").value : "transparent";
+    sp.style.textShadow = $("#titleBox").checked ? "none" : "0 0 3px #000,2px 2px 0 #000,-2px -2px 0 #000"; }
+  // legenda
+  const src = subsSource.get();
+  const sample = (narrMode.get() === "tts" && $("#narration").value.trim()) || "ESSA CENA É SIMPLESMENTE INCRÍVEL DEMAIS";
+  const words = sample.split(/\s+/).slice(0, +$("#subWords").value);
+  const hlIdx = Math.min(1, words.length - 1);
+  const style = subStyle.get();
+  const sEl = $("#pvSub");
+  sEl.innerHTML = src === "none" ? "" : words.map((w, i) => { w = esc(up ? w.toUpperCase() : w); return style === "karaoke" && i === hlIdx ? `<span style="color:${$("#subHl").value}">${w}</span>` : w; }).join(" ");
+  sEl.style.color = $("#subColor").value;
+  sEl.style.fontSize = ($("#subSize").value / 1080 * 100) + "cqw";
+  const mv = { baixo: 520, meio: 860, rodape: 260 }[$("#subPos").value];
+  sEl.style.bottom = (mv / 1920 * 100) + "%";
+  $("#pvMark").textContent = $("#watermark").value;
+  const bar = $("#pvBar"); bar.style.display = $("#progressBar").checked ? "" : "none"; bar.style.background = $("#barColor").value;
+  // narração
+  const n = $("#narration").value.trim(); const nw = n ? n.split(/\s+/).length : 0;
+  $("#narrStats").textContent = nw ? `${nw} palavras ≈ ${Math.round(nw / 2.5 / (1 + $("#rate").value / 100))}s` : "";
+  // duração do corte
+  if (state.video) { const s = parseT($("#start").value) || 0; const e = parseT($("#end").value) ?? state.video.duration; $("#cutLen").textContent = `Corte: ${fmt(Math.max(0, Math.min(e, state.video.duration) - s))}`; }
+  $("#btnGo").disabled = !state.video || state.busy;
+}
+function esc(s) { return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+// ---------- envio de vídeo ----------
+$("#drop").onclick = () => $("#fileVideo").click();
+$("#btnSwap").onclick = () => $("#fileVideo").click();
+["dragenter", "dragover"].forEach((ev) => document.addEventListener(ev, (e) => { e.preventDefault(); $("#drop").classList.add("over"); }));
+["dragleave", "drop"].forEach((ev) => document.addEventListener(ev, (e) => { e.preventDefault(); $("#drop").classList.remove("over"); }));
+document.addEventListener("drop", (e) => { const f = e.dataTransfer.files[0]; if (!f) return; if (f.type.startsWith("audio/")) pickMusic(f); else pickVideo(f); });
+$("#fileVideo").onchange = (e) => e.target.files[0] && pickVideo(e.target.files[0]);
+
+async function pickVideo(file) {
+  setStatus(`Enviando ${file.name}…`, 0);
+  try {
+    const d = await upload(file, (p) => setStatus(`Enviando ${file.name}… ${Math.round(p * 100)}%`, p * 100));
+    if (!d.has_video) throw new Error("Esse arquivo não tem vídeo.");
+    state.video = d;
+    $("#drop").classList.add("hidden"); $("#videoBox").classList.remove("hidden");
+    $("#player").src = d.url;
+    $("#videoMeta").innerHTML = `<span>📄 ${esc(d.name)}</span><span>⏱ ${fmt(d.duration)}</span><span>🖥 ${d.width}×${d.height}</span><span>${d.has_audio ? "🔊 com áudio" : "🔇 sem áudio"}</span>`;
+    $("#start").value = ""; $("#end").value = "";
+    if (d.thumb) { $("#pvImg").src = d.thumb; $("#pvBg").style.backgroundImage = `url(${d.thumb})`; $("#pvEmpty").classList.add("hidden"); }
+    setStatus("Vídeo carregado. Ajuste as opções e clique em GERAR VÍDEO.", 0);
+  } catch (e) { setStatus("❌ " + e.message, 0); }
+  update();
+}
+$$("[data-mark]").forEach((b) => b.onclick = () => { $("#" + b.dataset.mark).value = fmt($("#player").currentTime); update(); });
+
+function chip(el, f, onRemove) { el.innerHTML = f ? `<div class="file-chip"><span>${esc(f.name)} · ${fmt(f.duration)}</span><button title="Remover">✕</button></div>` : ""; if (f) el.querySelector("button").onclick = onRemove; }
+$("#btnMusic").onclick = () => $("#fileMusic").click();
+$("#fileMusic").onchange = (e) => e.target.files[0] && pickMusic(e.target.files[0]);
+async function pickMusic(file) {
+  setStatus("Enviando música…");
+  try { state.music = await upload(file); chip($("#musicChip"), state.music, () => { state.music = null; chip($("#musicChip"), null); }); setStatus("Música adicionada ✔"); }
+  catch (e) { setStatus("❌ " + e.message); }
+}
+$("#btnNarrFile").onclick = () => $("#fileNarr").click();
+$("#fileNarr").onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return; setStatus("Enviando narração…");
+  try { state.narrFile = await upload(f); chip($("#narrFileChip"), state.narrFile, () => { state.narrFile = null; chip($("#narrFileChip"), null); }); setStatus("Narração adicionada ✔"); }
+  catch (err) { setStatus("❌ " + err.message); }
+};
+
+// ---------- voz ----------
+let previewAudio;
+$("#btnPreviewVoice").onclick = async () => {
+  const b = $("#btnPreviewVoice"); b.disabled = true; b.textContent = "…";
+  try {
+    const r = await fetch("/api/voice-preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ voice: $("#voice").value, rate: $("#rate").value, pitch: $("#pitch").value, text: $("#narration").value.trim().split(/(?<=[.!?])\s/)[0] }) });
+    if (!r.ok) throw new Error((await r.json()).error);
+    const url = URL.createObjectURL(await r.blob()); previewAudio && previewAudio.pause(); previewAudio = new Audio(url); previewAudio.play();
+  } catch (e) { setStatus("❌ " + e.message); }
+  b.disabled = false; b.textContent = "▶ Ouvir";
+};
+
+// ---------- jobs ----------
+async function poll(job, onDone) {
+  state.busy = true; update();
+  while (true) {
+    const j = await api(`/api/jobs/${job.id}`).catch(() => null);
+    if (j) {
+      state.lastLogs = j.logs; $("#logs").textContent = j.logs.join("\n") || "…";
+      if (j.status === "erro") { state.busy = false; update(); setStatus("❌ " + j.error.split("\n")[0], 0); $("#logs").textContent = j.logs.join("\n") + "\n\n" + j.error; openModal("#mLogs"); return; }
+      if (j.status === "pronto") { state.busy = false; update(); onDone(j); return; }
+      setStatus(`${j.status === "na fila" ? "Na fila…" : j.step + "…"} ${Math.round(j.pct)}%`, j.pct);
+    }
+    await new Promise((r) => setTimeout(r, 700));
+  }
+}
+
+$("#btnAI").onclick = async () => {
+  if (!state.video) return setStatus("Envie um vídeo primeiro.");
+  if (!state.info?.has_api_key) { openModal("#mSettings"); return setStatus("Coloque sua chave da API do Claude para usar a IA."); }
+  try {
+    const job = await api("/api/script", { video: state.video.id, start: $("#start").value, end: $("#end").value, hint: $("#hint").value, tone: $("#tone").value, whisper_model: $("#whisper").value });
+    poll(job, (j) => {
+      const r = j.result; $("#narration").value = r.narracao; $("#title").value = r.titulo; $("#postCaption").value = r.legenda_post;
+      setStatus("✨ Roteiro pronto! Revise o texto e clique em GERAR VÍDEO.", 100); update();
+    });
+  } catch (e) { setStatus("❌ " + e.message); }
+};
+
+$("#btnGo").onclick = async () => {
+  const st = getStyle(); const nm = narrMode.get();
+  if (nm === "tts" && !$("#narration").value.trim()) { if (!confirm("O texto do narrador está vazio. Gerar o vídeo sem narração?")) return; }
+  if (nm === "file" && !state.narrFile) return setStatus("Escolha o arquivo de áudio da narração.");
+  const presetMap = { fast: ["veryfast", 21], medium: ["medium", 19], slow: ["slow", 17] }[st.quality];
+  const settings = {
+    start: $("#start").value, end: $("#end").value,
+    narration_mode: nm === "tts" && !$("#narration").value.trim() ? "none" : nm, narration_text: $("#narration").value,
+    voice: st.voice, voice_rate: +st.rate, voice_pitch: +st.pitch, narration_offset: +st.offset, end_on_narration: st.endOnNarr,
+    original_volume: +st.origVol, narration_volume: +st.narrVol, music_volume: +st.musicVol, ducking: st.ducking,
+    subs_source: subsSource.get(), translate: st.translate, sub_style: subStyle.get(), sub_size: +st.subSize, sub_words: +st.subWords,
+    sub_color: st.subColor, sub_highlight: st.subHl, sub_position: st.subPos, sub_upper: st.subUpper,
+    title: st.title, title_size: +st.titleSize, title_duration: +st.titleDur, title_color: st.titleColor, title_box: st.titleBox, title_box_color: st.titleBoxColor,
+    watermark: st.watermark, layout: layout.get(), video_scale: +st.vScale, zoom: +st.zoom, cinematic: st.cinematic, sharpen: st.sharpen,
+    progress_bar: st.progressBar, bar_color: st.barColor, fade_out: st.fadeOut, preset: presetMap[0], crf: presetMap[1], whisper_model: st.whisper,
+    post_caption: $("#postCaption").value,
+  };
+  try {
+    const job = await api("/api/render", { video: state.video.id, name: state.video.name, music: state.music?.id, narration_file: nm === "file" ? state.narrFile?.id : null, settings });
+    poll(job, (j) => {
+      setStatus("✅ Vídeo pronto!", 100);
+      $("#outPlayer").src = j.result.video; $("#outDownload").href = j.result.video + "?download=1";
+      $("#outPath").textContent = j.result.folder + " / " + j.result.file;
+      $("#outCaption").value = $("#postCaption").value; $("#outCapBox").classList.toggle("hidden", !$("#postCaption").value.trim());
+      openModal("#mResult");
+    });
+  } catch (e) { setStatus("❌ " + e.message); }
+};
+$("#btnCopyCap").onclick = async () => { try { await navigator.clipboard.writeText($("#outCaption").value); $("#btnCopyCap").textContent = "✔ Copiado"; } catch { $("#outCaption").select(); } };
+$("#btnLogs").onclick = () => openModal("#mLogs");
+const openFolder = () => api("/api/open-folder", {}).catch(() => {});
+$("#btnFolder").onclick = openFolder; $("#outFolder").onclick = openFolder;
+$("#mResult").addEventListener("click", (e) => { if (e.target.closest("[data-close]") || e.target === $("#mResult")) $("#outPlayer").pause(); });
+
+// ---------- config ----------
+function renderInfo(i) {
+  state.info = i;
+  $("#apiKeyHint").textContent = i.has_api_key ? `Chave salva: ${i.api_key_hint}` : "Nenhuma chave salva.";
+  $("#keepTemp").checked = i.keep_temp;
+  $("#ffInfo").textContent = i.ffmpeg_ok ? `FFmpeg: ${i.ffmpeg}` : "";
+  $("#ffWarn").classList.toggle("hidden", i.ffmpeg_ok); $("#ffWarn").textContent = i.ffmpeg_ok ? "" : "⚠️ " + i.ffmpeg;
+}
+$("#btnSettings").onclick = () => { $("#apiKey").value = ""; openModal("#mSettings"); };
+$("#btnSaveCfg").onclick = async () => {
+  const body = { keep_temp: $("#keepTemp").checked }; if ($("#apiKey").value.trim()) body.anthropic_api_key = $("#apiKey").value.trim();
+  renderInfo(await api("/api/config", body)); $("#mSettings").classList.add("hidden"); setStatus("Configurações salvas ✔");
+};
+
+(async function init() {
+  try {
+    const i = await api("/api/info"); renderInfo(i);
+    $("#voice").innerHTML = i.voices.map((v) => `<option value="${v.id}">${esc(v.label)}</option>`).join("");
+  } catch (e) { setStatus("❌ Não consegui falar com o programa. Ele está aberto?"); }
+  factoryStyle = getStyle();
+  try { const s = JSON.parse(localStorage.getItem("cortes_style") || "null"); if (s) applyStyle(s); } catch {}
+  update();
+})();
+</script>
+</body>
+</html>
